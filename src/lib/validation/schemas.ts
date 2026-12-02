@@ -41,7 +41,7 @@ export const staffCreateSchema = z.object({
     .optional()
     .default(""),
   roles: z
-    .array(z.enum(["superadmin", "admin", "psychologist"]))
+    .array(z.enum(["superadmin", "admin", "psychologist", "library_editor"]))
     .min(1, "Escolha ao menos um papel.")
     .optional()
     .default(["psychologist"]),

@@ -28,6 +28,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         isAdmin: session.isAdmin,
         isSuperadmin: session.isSuperadmin,
         isClinician: session.isClinician,
+        canManageLibrary: session.canManageLibrary,
       }}
     >
       {children}

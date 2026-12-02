@@ -19,6 +19,17 @@ const ROLE_LABEL: Record<StaffRole, string> = {
   superadmin: "Superadministrador",
   admin: "Administrador",
   psychologist: "Psicólogo(a)",
+  library_editor: "Biblioteca (professor)",
+};
+
+/** Papéis que cada administrador pode conceder (o banco confere de novo). */
+function grantableRoles(isSuperadmin: boolean): StaffRole[] {
+  return isSuperadmin ? ["psychologist", "library_editor", "admin", "superadmin"] : ["psychologist", "library_editor"];
+}
+
+const ROLE_HINT: Partial<Record<StaffRole, string>> = {
+  psychologist: "atende conversas",
+  library_editor: "só publica na Biblioteca, sem acesso às conversas",
 };
 
 export function StaffManager({
@@ -126,9 +137,10 @@ export function StaffManager({
                             Reativar
                           </Button>
                         )}
-                        {isSuperadmin && (
+                        {(isSuperadmin || !member.roles.some((r) => r === "admin" || r === "superadmin")) && (
                           <RolesDialog
                             member={member}
+                            options={grantableRoles(isSuperadmin)}
                             onSave={(roles) => rpc("admin_set_roles", { p_user_id: member.user_id, p_roles: roles }, "Papéis atualizados.")}
                           />
                         )}
@@ -145,7 +157,15 @@ export function StaffManager({
   );
 }
 
-function RolesDialog({ member, onSave }: { member: StaffMember; onSave: (roles: StaffRole[]) => void }) {
+function RolesDialog({
+  member,
+  options,
+  onSave,
+}: {
+  member: StaffMember;
+  options: StaffRole[];
+  onSave: (roles: StaffRole[]) => void;
+}) {
   const [roles, setRoles] = useState<StaffRole[]>(member.roles);
   return (
     <Dialog>
@@ -157,7 +177,7 @@ function RolesDialog({ member, onSave }: { member: StaffMember; onSave: (roles: 
         <DialogDescription>Papéis administrativos não dão acesso ao conteúdo das conversas.</DialogDescription>
         <fieldset className="mt-4 space-y-2">
           <legend className="sr-only">Papéis</legend>
-          {(Object.keys(ROLE_LABEL) as StaffRole[]).map((role) => (
+          {options.map((role) => (
             <label key={role} className="flex min-h-11 items-center gap-3">
               <input
                 type="checkbox"
@@ -165,7 +185,10 @@ function RolesDialog({ member, onSave }: { member: StaffMember; onSave: (roles: 
                 checked={roles.includes(role)}
                 onChange={(e) => setRoles(e.target.checked ? [...roles, role] : roles.filter((r) => r !== role))}
               />
-              {ROLE_LABEL[role]}
+              <span>
+                {ROLE_LABEL[role]}
+                {ROLE_HINT[role] && <span className="block text-sm text-foreground-muted">{ROLE_HINT[role]}</span>}
+              </span>
             </label>
           ))}
         </fieldset>
@@ -236,18 +259,19 @@ function CreateStaffDialog({ isSuperadmin, onDone }: { isSuperadmin: boolean; on
           >
             <Input id="novo-nome" aria-invalid={!!errors.displayName} {...register("displayName")} />
           </Field>
-          {isSuperadmin && (
-            <fieldset>
-              <legend className="font-semibold">Papéis</legend>
-              {(["psychologist", "admin", "superadmin"] as const).map((role) => (
-                <label key={role} className="flex min-h-11 items-center gap-3">
-                  <input type="checkbox" value={role} className="size-5 accent-[var(--primary)]" {...register("roles")} />
+          <fieldset>
+            <legend className="font-semibold">Papéis</legend>
+            {grantableRoles(isSuperadmin).map((role) => (
+              <label key={role} className="flex min-h-11 items-center gap-3">
+                <input type="checkbox" value={role} className="size-5 accent-[var(--primary)]" {...register("roles")} />
+                <span>
                   {ROLE_LABEL[role]}
-                </label>
-              ))}
-              <FieldError message={errors.roles?.message} />
-            </fieldset>
-          )}
+                  {ROLE_HINT[role] && <span className="block text-sm text-foreground-muted">{ROLE_HINT[role]}</span>}
+                </span>
+              </label>
+            ))}
+            <FieldError message={errors.roles?.message} />
+          </fieldset>
           {serverError && <p role="alert" className="rounded-xl bg-danger-soft p-3 text-sm font-medium text-danger">{serverError}</p>}
           <Button type="submit" className="w-full" disabled={isSubmitting}>
             {isSubmitting ? "Criando…" : "Criar conta"}

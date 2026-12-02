@@ -135,7 +135,7 @@ export async function createAuthUser(
 export async function createStaff(
   db: PGlite,
   opts: {
-    roles: ("superadmin" | "admin" | "psychologist")[];
+    roles: ("superadmin" | "admin" | "psychologist" | "library_editor")[];
     /** Conta desativada pela administração (sem acesso). */
     active?: boolean;
     available?: boolean;

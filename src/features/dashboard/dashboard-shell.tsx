@@ -4,6 +4,7 @@ import {
   BarChart3,
   FileClock,
   Headphones,
+  LibraryBig,
   LogOut,
   MessagesSquare,
   Settings,
@@ -25,12 +26,14 @@ export interface ShellSession {
   isAdmin: boolean;
   isSuperadmin: boolean;
   isClinician: boolean;
+  canManageLibrary: boolean;
 }
 
 const ROLE_LABEL: Record<StaffRole, string> = {
   superadmin: "Superadministrador",
   admin: "Administrador",
   psychologist: "Psicólogo(a)",
+  library_editor: "Biblioteca (professor)",
 };
 
 export function DashboardShell({ session, children }: { session: ShellSession; children: ReactNode }) {
@@ -41,6 +44,7 @@ export function DashboardShell({ session, children }: { session: ShellSession; c
     { href: "/dashboard", label: "Visão geral", icon: BarChart3, show: session.isAdmin },
     { href: "/dashboard/atendimentos", label: "Atendimentos", icon: MessagesSquare, show: session.isClinician || session.isAdmin },
     { href: "/dashboard/equipe", label: "Equipe", icon: Users, show: session.isAdmin },
+    { href: "/dashboard/biblioteca", label: "Biblioteca", icon: LibraryBig, show: session.canManageLibrary },
     { href: "/dashboard/audios", label: "Áudios", icon: Headphones, show: session.isAdmin },
     { href: "/dashboard/configuracoes", label: "Configurações", icon: Settings, show: session.isAdmin },
     { href: "/dashboard/auditoria", label: "Auditoria", icon: FileClock, show: session.isSuperadmin },

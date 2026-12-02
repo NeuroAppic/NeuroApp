@@ -1,6 +1,6 @@
 "use client";
 
-import { Gamepad2, LifeBuoy, MessageCircle, Settings2, UserRound, Waves } from "lucide-react";
+import { Accessibility, Gamepad2, LibraryBig, LifeBuoy, MessageCircle, UserRound, Waves } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -10,6 +10,7 @@ const NAV = [
   { href: "/", label: "Conversa", icon: MessageCircle },
   { href: "/sons", label: "Sons", icon: Waves },
   { href: "/jogos", label: "Jogos", icon: Gamepad2 },
+  { href: "/biblioteca", label: "Biblioteca", icon: LibraryBig },
 ] as const;
 
 function isActive(pathname: string, href: string) {
@@ -54,7 +55,7 @@ export function SiteHeader() {
               aria-current={isActive(pathname, "/configuracoes") ? "page" : undefined}
               className={iconLink}
             >
-              <Settings2 className="size-5" aria-hidden />
+              <Accessibility className="size-5" aria-hidden />
             </Link>
             <Link
               href="/conta"
@@ -73,13 +74,13 @@ export function SiteHeader() {
         aria-label="Principal (celular)"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm md:hidden"
       >
-        <ul className="grid grid-cols-4">
+        <ul className="grid grid-cols-5">
           {[...NAV, { href: "/conta", label: "Conta", icon: UserRound }].map(({ href, label, icon: Icon }) => (
             <li key={href}>
               <Link
                 href={href}
                 aria-current={isActive(pathname, href) ? "page" : undefined}
-                className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-xs font-medium text-foreground-muted aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
+                className="flex min-h-16 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium text-foreground-muted aria-[current=page]:font-semibold aria-[current=page]:text-foreground"
               >
                 <span className="inline-flex h-7 w-12 items-center justify-center rounded-full in-aria-[current=page]:bg-primary-soft">
                   <Icon className="size-5" aria-hidden />

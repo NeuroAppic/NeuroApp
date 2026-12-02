@@ -125,3 +125,32 @@ test.describe("entrada de profissionais", () => {
     await expect(page.getByRole("heading", { name: "Este link não funcionou" })).toBeVisible();
   });
 });
+
+test.describe("documentos legais", () => {
+  test("política de privacidade cobre o que a LGPD exige", async ({ page }) => {
+    await page.goto("/privacidade");
+    await expect(page.getByRole("heading", { level: 1, name: "Política de privacidade" })).toBeVisible();
+    for (const section of [
+      "1. Quem é responsável pelos seus dados",
+      "3. Para que usamos e com qual base legal",
+      "6. Transferência internacional",
+      "7. Por quanto tempo guardamos",
+      "8. Seus direitos",
+      "10. Crianças e adolescentes",
+    ]) {
+      await expect(page.getByRole("heading", { name: section })).toBeVisible();
+    }
+    await expect(page.getByText(/art. 11, I/).first()).toBeVisible();
+    await expect(page.getByText(/encarregado/i).first()).toBeVisible();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test("termos de uso avisam que não é emergência e garantem o foro do usuário", async ({ page }) => {
+    await page.goto("/termos");
+    await expect(page.getByRole("heading", { level: 1, name: "Termos de uso" })).toBeVisible();
+    await expect(page.getByText("Não é serviço de emergência.").first()).toBeVisible();
+    await expect(page.getByText(/foro do seu domicílio/)).toBeVisible();
+    await expect(page.getByText(/Código de Defesa do Consumidor/).first()).toBeVisible();
+  });
+});

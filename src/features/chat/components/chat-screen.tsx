@@ -137,13 +137,14 @@ export function ChatScreen() {
             />
           )}
           <div className="px-3 pt-2 pb-3 sm:px-6 sm:pb-5">
+            {/* Consentimento antes da primeira mensagem, lido antes de escrever. */}
+            {!hasConversation && !checking && <ConsentNotice />}
             <Composer
               onSend={(text) => void chat.send(text)}
               disabled={checking || starting}
               autoFocus={!hasConversation}
               placeholder={humanActive ? "Escreva para o profissional…" : "Escreva o que quiser, no seu ritmo…"}
             />
-            {!hasConversation && <FirstMessageNotice />}
           </div>
         </>
       )}
@@ -234,29 +235,51 @@ function EmptyState({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Transparência antes da primeira mensagem: discreta, mas sempre visível. */
-function FirstMessageNotice() {
+/**
+ * Consentimento específico e destacado para dados sensíveis (LGPD, art. 11, I)
+ * e, em item separado, para a transferência internacional (art. 33, VIII).
+ * O envio da primeira mensagem é a manifestação de vontade (art. 8º); o aceite
+ * fica registrado com a versão da política (consent_records, CHAT_POLICY_VERSION).
+ */
+function ConsentNotice() {
+  const link = "font-semibold underline underline-offset-2 hover:text-foreground";
   return (
-    <p className="mx-auto mt-2.5 max-w-2xl px-2 text-center text-xs leading-relaxed text-foreground-muted">
-      Você conversa com uma IA, não com uma pessoa. As mensagens ficam salvas e a equipe pode lê-las para
-      oferecer apoio. Ao enviar, você concorda com a{" "}
-      <Link href="/privacidade" className="font-semibold underline underline-offset-2 hover:text-foreground">
-        Política de privacidade
-      </Link>{" "}
-      e os{" "}
-      <Link href="/termos" className="font-semibold underline underline-offset-2 hover:text-foreground">
-        Termos
-      </Link>
-      . Em emergência, ligue{" "}
-      <a href="tel:192" className="font-semibold underline underline-offset-2 hover:text-foreground">
-        192
-      </a>{" "}
-      ou{" "}
-      <a href="tel:188" className="font-semibold underline underline-offset-2 hover:text-foreground">
-        188
-      </a>
-      .
-    </p>
+    <section
+      aria-labelledby="consentimento-titulo"
+      className="mx-auto mb-2 max-w-2xl rounded-xl border border-border bg-surface-muted/70 px-4 py-3 text-sm leading-relaxed"
+    >
+      <h2 id="consentimento-titulo" className="font-semibold">
+        Ao enviar sua primeira mensagem, você consente que:
+      </h2>
+      <ul className="mt-1 list-disc space-y-0.5 pl-5">
+        <li>
+          o Neuro App guarde e trate o que você escrever, <strong>inclusive sobre sua saúde emocional</strong>, para
+          conversar com você pela IA (que não é uma pessoa) e, se você pedir, com a equipe;
+        </li>
+        <li>
+          essas mensagens sejam <strong>guardadas e processadas em servidores nos Estados Unidos</strong>.
+        </li>
+      </ul>
+      <p className="mt-1.5 text-foreground-muted">
+        Menores de 12 anos: use com um responsável. Você pode apagar tudo quando quiser. Se preferir não consentir, sons
+        e jogos funcionam sem guardar dados.{" "}
+        <Link href="/privacidade" className={link}>
+          Privacidade
+        </Link>{" "}
+        ·{" "}
+        <Link href="/termos" className={link}>
+          Termos
+        </Link>{" "}
+        · Emergência:{" "}
+        <a href="tel:192" className={link}>
+          192
+        </a>{" "}
+        ou{" "}
+        <a href="tel:188" className={link}>
+          188
+        </a>
+      </p>
+    </section>
   );
 }
 

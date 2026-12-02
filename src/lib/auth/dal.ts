@@ -30,6 +30,8 @@ export interface StaffSession {
   isClinician: boolean;
   isAdmin: boolean;
   isSuperadmin: boolean;
+  /** Administradores e o papel library_editor (mesma regra de public.can_manage_library). */
+  canManageLibrary: boolean;
   /** Nível de garantia da sessão (MFA). */
   aal: "aal1" | "aal2" | null;
 }
@@ -64,6 +66,8 @@ export const getStaffSession = cache(async (): Promise<StaffSession | null> => {
     isClinician: roleList.includes("psychologist"),
     isAdmin: roleList.includes("admin") || roleList.includes("superadmin"),
     isSuperadmin: roleList.includes("superadmin"),
+    canManageLibrary:
+      roleList.includes("admin") || roleList.includes("superadmin") || roleList.includes("library_editor"),
     aal: (aal?.currentLevel as "aal1" | "aal2" | null | undefined) ?? null,
   };
 });

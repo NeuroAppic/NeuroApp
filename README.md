@@ -28,8 +28,8 @@ relaxantes e jogos tranquilos. Português do Brasil, mobile-first, WCAG 2.2 AA c
 
 ```
 Next.js 16 (App Router, TypeScript strict, Tailwind 4, Radix)
- ├─ Portal (/ = conversa, /ajuda, /sons, /jogos, /configuracoes, /conta)
- ├─ Painel (/dashboard: visão geral, atendimentos, equipe, áudios, configurações, auditoria)
+ ├─ Portal (/ = conversa, /ajuda, /sons, /jogos, /biblioteca, /configuracoes, /conta)
+ ├─ Painel (/dashboard: visão geral, atendimentos, equipe, biblioteca, áudios, configurações, auditoria)
  ├─ Rotas de servidor (/api/conversations/*, /api/me/*, /api/dashboard/*)
  │    └─ IA independente de provedor (Gemini | OpenAI | Anthropic | simulado), streaming NDJSON
  └─ Supabase
@@ -74,7 +74,8 @@ Veja [.env.example](.env.example). `SUPABASE_SECRET_KEY` e chaves de IA ficam **
   adicione `http://localhost:3000/**` (desenvolvimento) e `https://<seu-endereco>/**` (produção).
   Os links de e-mail (recuperação de senha, conta de visitante com e-mail) chegam em `/auth/confirm`.
   Os modelos de e-mail padrão do Supabase funcionam sem alteração.
-- Retenção diária (opcional, pg_cron): `supabase/optional/schedule_retention.sql`.
+- Retenção diária (pg_cron): `supabase/optional/schedule_retention.sql` — já agendada no projeto de produção
+  (job `neuro-app-retencao-diaria`, 03:30 UTC). Em um projeto novo, rode esse arquivo no SQL Editor.
 - Tipos gerados: `npm run db:types`.
 
 ### Primeiro superadministrador
@@ -169,6 +170,42 @@ Observações: o plano gratuito (Hobby) da Vercel é para uso pessoal e não com
 (`iad1`, EUA-Leste) fica perto do projeto Supabase (`us-east-1`). Agende também a retenção
 (`supabase/optional/schedule_retention.sql`) e considere ativar CAPTCHA no login anônimo do Supabase
 para evitar abuso.
+
+## Biblioteca
+
+Atividades escolares, desenhos/vídeos e músicas infantis em `/biblioteca` (sem conta), alimentadas pela
+equipe em **Painel → Biblioteca** (`/dashboard/biblioteca`).
+
+- **Quem gerencia:** administradores e contas com o papel **Biblioteca (professor)** (`library_editor`),
+  concedido em Equipe. Esse papel não lê conversas, não atende e não acessa funções administrativas.
+  Psicólogos só gerenciam se receberem o papel.
+- **Publicação:** tudo nasce como rascunho; publicar, despublicar, arquivar e excluir (com confirmação)
+  são ações explícitas, registradas na auditoria com o autor.
+- **Dados:** `library_activities`, `library_activity_files` e `library_media` (vídeos e músicas), com RLS:
+  o público lê só `status = published`; gestão via `public.can_manage_library()`.
+- **Arquivos:** buckets privados `library-files` (PDF, DOC/DOCX, PPT/PPTX, JPG/PNG, 20 MB),
+  `library-audio` (MP3, M4A, WAV, OGG, 30 MB) e `library-covers` (JPG, PNG, WEBP, 5 MB). O servidor confere
+  extensão, tipo, tamanho e a assinatura binária de cada envio (`/api/dashboard/library/uploads`) e apaga o
+  que não bate. O público recebe só URLs assinadas de 5 minutos (`/api/library/...`), geradas depois de o
+  RLS confirmar que o conteúdo está publicado. O bucket `audio-tracks` (sons relaxantes) não é usado.
+- **YouTube:** a equipe cola o link; guardamos só o identificador validado e montamos o player em
+  `youtube-nocookie.com` (sem reprodução automática, `rel=0`). O player pode sugerir vídeos do mesmo canal
+  ao final; não é equivalente ao YouTube Kids, que abre fora do app pelo botão **Abrir YouTube Kids**.
+  Não precisa de chave de API.
+- **CSP:** `frame-src` libera só `https://www.youtube-nocookie.com` e o Supabase (prévia de PDF);
+  `img-src` libera `https://i.ytimg.com` (miniaturas).
+
+**Aplicar no Supabase:** as migrações `20261202000100_library_role.sql` e `20261202000200_library.sql`
+precisam rodar **nessa ordem e separadas** (o valor novo do enum só vale depois de confirmado). No SQL
+Editor, rode o conteúdo de cada arquivo, uma de cada vez. Não use `supabase db push` sem antes alinhar o
+histórico (as migrações anteriores foram aplicadas pela integração MCP). Nenhuma variável nova na Vercel.
+
+## Documentos legais
+
+`/privacidade` e `/termos` seguem a legislação brasileira (LGPD, Marco Civil, CDC, ECA, ECA Digital,
+Telessaúde, LBI). Antes de divulgar o serviço: preencha `LEGAL_ENTITY` em `src/lib/legal.ts` e veja
+as pendências em [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md). Mudar `CHAT_POLICY_VERSION` registra
+um novo consentimento na próxima conversa.
 
 ## Cuidados de segurança
 

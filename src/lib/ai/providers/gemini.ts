@@ -63,7 +63,7 @@ const RETRY_DELAY_MS = 800;
  * próximo (o Google às vezes "trava" em vez de devolver 503). Com 3 tentativas,
  * o pior caso fica abaixo do limite geral de AI_TIMEOUT_MS (45 s).
  */
-const FIRST_CHUNK_TIMEOUT_MS = 12_000;
+const FIRST_CHUNK_TIMEOUT_MS = 6_000;
 const MAX_ATTEMPTS = 3;
 
 export interface GeminiProviderOptions {

@@ -16,9 +16,13 @@ const csp = [
   // Next.js injeta scripts inline de hidratação; sem nonce, 'unsafe-inline' é necessário.
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${supabaseUrl}`.trim(),
+  // i.ytimg.com: miniaturas oficiais dos vídeos da Biblioteca.
+  `img-src 'self' data: blob: ${supabaseUrl} https://i.ytimg.com`.trim(),
   `media-src 'self' blob: ${supabaseUrl}`.trim(),
   "font-src 'self' data:",
+  // Biblioteca: player do YouTube em modo de privacidade aprimorada e prévia de PDF
+  // (URL assinada do Storage). Nenhum outro site pode ser incorporado.
+  `frame-src 'self' https://www.youtube-nocookie.com ${supabaseUrl}`.trim(),
   `connect-src 'self' ${supabaseUrl} ${supabaseWs}`.trim(),
   "frame-ancestors 'none'",
   "base-uri 'self'",

@@ -32,7 +32,10 @@ interface Metrics {
 
 export default async function OverviewPage() {
   const session = await getStaffSession();
-  if (!session?.isAdmin) redirect("/dashboard/atendimentos");
+  if (!session?.isAdmin) {
+    // Quem só cuida da Biblioteca não atende conversas: vai direto para ela.
+    redirect(session && !session.isClinician && session.canManageLibrary ? "/dashboard/biblioteca" : "/dashboard/atendimentos");
+  }
 
   const supabase = await getServerSupabase();
   const { data, error } = await supabase.rpc("dashboard_metrics");

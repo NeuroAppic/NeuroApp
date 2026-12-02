@@ -15,6 +15,11 @@ Atualizado em 23/11/2026.
 
 ## Verificações executadas
 
+- **Biblioteca (02/12/2026):** `npm run check` sem erros (172 testes: 11 de banco da Biblioteca — RLS, papéis,
+  buckets, auditoria, restrições — e 39 unitários — links do YouTube, tipos e assinatura de arquivos, rotas de
+  envio e de links assinados); E2E público 46/46 (desktop e celular). O fluxo E2E da equipe
+  (`tests/e2e/library.spec.ts`) roda quando a migração estiver no Supabase.
+
 - **Redesign Neuro App (23/11/2026)**: `npm run check` sem erros (118 testes de unidade, componentes e
   banco + build); `npm run test:e2e` com `E2E_SUPABASE=1`: 48/48 (desktop e celular), incluindo conversa
   iniciada sem etapa prévia, pedido de pessoa antes da primeira mensagem, painel de segurança em risco e
@@ -44,6 +49,13 @@ Atualizado em 23/11/2026.
 
 ## Decisões arquiteturais
 
+- **Biblioteca (02/12/2026):** papel novo `library_editor` em vez de uma flag — reaproveita a gestão de papéis,
+  a sessão (`getStaffSession().canManageLibrary`) e as funções `admin_set_roles`/`admin_register_staff`; quem
+  só tem esse papel não é clínico nem administrador. Vídeos e músicas na mesma tabela (`library_media`, campo
+  `kind`). Envio direto ao bucket privado + confirmação no servidor (evita o limite de 4,5 MB do corpo nas
+  funções da Vercel). Áudio de YouTube usa os controles do próprio player (sem a IFrame API, para não liberar
+  scripts externos na CSP).
+
 - **Aceite no primeiro envio** (23/11/2026): a tela "Antes de começar" foi removida. O aviso de IA,
   armazenamento, privacidade e emergência aparece junto ao campo de mensagem até a conversa começar; o
   envio registra o aceite da versão vigente (`CHAT_POLICY_VERSION`) como antes. **Revisar com o jurídico**
@@ -66,6 +78,27 @@ Atualizado em 23/11/2026.
 - **Limites de uso no banco** (funciona com várias instâncias serverless).
 
 ## Pendências (não concluídas)
+
+- **Biblioteca:** migrações `20261202000100` e `20261202000200` aplicadas no Supabase de produção em 02/12/2026
+  (via integração MCP); E2E completo da equipe passou contra o banco real. Limitações: músicas do YouTube não usam o controle de volume do Neuro App; o
+  player incorporado pode sugerir vídeos do mesmo canal; DOCX/PPTX são conferidos como ZIP (a assinatura não
+  distingue um do outro); não há envio de respostas pelos alunos nesta versão.
+
+- **Documentos legais (23/11/2026)** — Política de privacidade e Termos de uso reescritos com base na LGPD,
+  Marco Civil, CDC, Decreto 7.962/2013, ECA, ECA Digital (Lei 15.211/2025), Telessaúde (Lei 14.510/2022),
+  LBI e Lei 12.764/2012 (textos do acervo ctresb/leis, que é conversão automática: conferir na fonte
+  oficial). Consentimento específico e destacado (art. 11, I) e transferência internacional (art. 33, VIII)
+  no aviso da primeira mensagem; versão `2026-11`. Pendente:
+  - preencher `LEGAL_ENTITY` em `src/lib/legal.ts` (controlador, CPF/CNPJ, endereço, e-mails, encarregado);
+  - ~~agendar a limpeza diária~~ — feito em 02/12/2026: job `neuro-app-retencao-diaria` (pg_cron, 03:30 UTC)
+    executa `purge_expired_data()` no Supabase de produção;
+  - Gemini no plano gratuito: o Google pode usar o conteúdo e revisores humanos podem ler. Para dados de
+    saúde, ativar o faturamento e mudar `GEMINI_PLAN` para `"pago"`;
+  - menores de 12 anos: não há verificação do consentimento dos pais (LGPD, art. 14, §§ 1º e 5º), por
+    decisão do projeto (fins de estudo); ECA Digital art. 17 (supervisão parental) não implementado;
+  - se o serviço passar a ser de pessoa jurídica com fins econômicos: guardar registros de acesso por
+    6 meses (Marco Civil, art. 15) e avaliar relatório de impacto (LGPD, art. 38);
+  - revisão por advogado(a) especializado(a) antes de uso com o público.
 
 - Ainda não exercitado no Supabase real: upload de áudio (Storage), e-mails (
   convite, recuperação), MFA, telas de administrador e exclusão de conta pela interface.

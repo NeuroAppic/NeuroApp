@@ -16,7 +16,8 @@ export type ConversationStatus = (typeof CONVERSATION_STATUSES)[number];
 export type MessageSender = "user" | "ai" | "staff" | "system";
 export type MessageInputSource = "typed" | "quick" | "guided";
 export type RiskLevel = "none" | "attention" | "high" | "critical";
-export type StaffRole = "superadmin" | "admin" | "psychologist";
+/** library_editor: só gerencia a Biblioteca (sem conversas nem administração). */
+export type StaffRole = "superadmin" | "admin" | "psychologist" | "library_editor";
 export type StaffAvailability = "offline" | "available" | "busy" | "away";
 
 /** Mensagem como o portal a recebe (sem colunas internas). */

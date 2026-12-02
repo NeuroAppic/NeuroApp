@@ -22,16 +22,20 @@ test("pessoa abre o app e conversa na hora, sem etapa prévia", async ({ page })
   await openChat(page);
   await expect(page.getByRole("heading", { name: "Antes de começar" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Entendi/ })).toHaveCount(0);
-  // Transparência continua visível junto ao campo de mensagem.
-  await expect(page.getByText(/Você conversa com uma IA, não com uma pessoa/)).toBeVisible();
-  await expect(page.getByRole("link", { name: "Política de privacidade" })).toBeVisible();
+  // Consentimento específico e destacado (LGPD, arts. 11, I, e 33, VIII), antes de escrever.
+  const consent = page.getByRole("region", { name: "Ao enviar sua primeira mensagem, você consente que:" });
+  await expect(consent).toBeVisible();
+  await expect(consent).toContainText("inclusive sobre sua saúde emocional");
+  await expect(consent).toContainText("servidores nos Estados Unidos");
+  await expect(consent.getByRole("link", { name: "Privacidade" })).toBeVisible();
 
   await page.getByRole("button", { name: "Estou ansioso(a)" }).click();
   const log = page.getByRole("log", { name: "Histórico da conversa" });
   await expect(log.getByText("Estou ansioso(a) e queria conversar.")).toBeVisible();
   await expect(log.getByText(/Obrigado por me contar/)).toBeVisible({ timeout: 20_000 });
-  // As sugestões somem depois da primeira mensagem.
+  // As sugestões e o aviso de consentimento somem depois da primeira mensagem.
   await expect(page.getByRole("list", { name: "Sugestões para começar" })).toHaveCount(0);
+  await expect(consent).toHaveCount(0);
 
   // Persistência: ao recarregar, a conversa continua.
   await page.reload();
