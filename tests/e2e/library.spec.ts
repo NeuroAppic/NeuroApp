@@ -66,6 +66,8 @@ try {
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const publishable = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "";
 const secret = process.env.SUPABASE_SECRET_KEY ?? "";
+/** Local (padrão) ou o site publicado, com E2E_BASE_URL. */
+const BASE = process.env.E2E_BASE_URL ?? `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 
 async function signIn(context: BrowserContext, email: string, password: string) {
   const jar: { name: string; value: string }[] = [];
@@ -83,7 +85,7 @@ async function signIn(context: BrowserContext, email: string, password: string) 
   });
   const { error } = await client.auth.signInWithPassword({ email, password });
   if (error) throw error;
-  await context.addCookies(jar.map((c) => ({ ...c, domain: "localhost", path: "/", sameSite: "Lax" as const })));
+  await context.addCookies(jar.map((c) => ({ ...c, url: BASE, sameSite: "Lax" as const })));
 }
 
 /** PDF mínimo válido e WAV curto de silêncio (gerados no teste, sem arquivos externos). */
@@ -272,7 +274,7 @@ test.describe("Biblioteca na Área da Equipe", () => {
     await expect(page).not.toHaveURL(/\/dashboard\/biblioteca/);
     await expect(page.getByRole("navigation", { name: "Painel" }).getByRole("link", { name: "Biblioteca" })).toHaveCount(0);
     const res = await page.request.post("/api/dashboard/library/uploads", {
-      headers: { origin: "http://localhost:3100" },
+      headers: { origin: new URL(BASE).origin },
       data: { target: "activity-file", parentId: "11111111-1111-4111-8111-111111111111", path: "x", fileName: "a.pdf" },
     });
     expect(res.status()).toBe(403);
